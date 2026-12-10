@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# C++ local build artifacts (rebuilt by `make -C cpp` and inside Docker)
+cpp/build/
+
+# Local check scratch
+/tmp/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

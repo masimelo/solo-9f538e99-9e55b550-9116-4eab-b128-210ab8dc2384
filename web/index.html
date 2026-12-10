@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>望远镜变形镜调镜台 · 配平与坏点接管</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="38" height="38">
+        <rect x="3" y="3" width="42" height="42" rx="4" class="mirror-frame"/>
+        <circle cx="24" cy="24" r="5.2" class="pad-dot center"/>
+        <circle cx="12" cy="24" r="3.4" class="pad-dot"/>
+        <circle cx="36" cy="24" r="3.4" class="pad-dot"/>
+        <circle cx="24" cy="12" r="3.4" class="pad-dot"/>
+        <circle cx="24" cy="36" r="3.4" class="pad-dot"/>
+      </svg>
+    </div>
+    <div>
+      <h1>望远镜变形镜调镜台</h1>
+      <p class="subtitle">方镜 [0,1]² 四边固支（w=∂w/∂n=0）· ∇⁴w = q + p · C++ 求解库 · 内存 ≤ 32 MiB</p>
+    </div>
+  </div>
+  <div class="health" id="healthBadge" title="求解库状态">
+    <span class="dot ok" id="healthDot"></span>
+    <span id="healthText">连接中…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ 左：设置与操作 ============ -->
+  <section class="panel controls">
+    <div class="card">
+      <h2>工况与限值</h2>
+      <div class="form-grid">
+        <label class="field">
+          <span>仰角均布载荷 q</span>
+          <input id="qInput" aria-label="仰角均布载荷 q" type="number" step="any" value="1000" inputmode="decimal" placeholder="例如 1000，可负">
+          <small>与垫出力同向为正；q=-200 表示反向仰角载荷</small>
+        </label>
+        <label class="field">
+          <span>正力限 F</span>
+          <input id="FInput" aria-label="正力限 F" type="number" step="any" value="100" inputmode="decimal">
+          <small>每块垫出力允许区间 [-F, F]，必须 &gt; 0</small>
+        </label>
+        <label class="field">
+          <span>均方根上限</span>
+          <input id="limitInput" aria-label="均方根上限" type="number" step="any" value="0.035" inputmode="decimal">
+          <small>√∫w²dxdy ≤ 上限才允许挂接，必须 &gt; 0</small>
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="engageBtn" class="btn primary">求解并挂接</button>
+        <button id="sampleBtn" class="btn ghost" title="恢复题述五垫十字样例并填入 q=1000">载入验收样例</button>
+        <button id="resetBtn" class="btn danger-ghost">复位清空</button>
+      </div>
+      <div id="banner" class="banner hidden" role="alert"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>方垫配置（边长 0.125）</h2>
+        <button id="addPadBtn" class="btn small">＋ 添加垫（≤9）</button>
+      </div>
+      <div class="pad-table-wrap">
+        <table class="pad-table">
+          <thead>
+            <tr><th>#</th><th>中心 x</th><th>中心 y</th><th>出力 / 状态</th><th>操作</th></tr>
+          </thead>
+          <tbody id="padRows"></tbody>
+        </table>
+      </div>
+      <p class="hint">垫须完全位于镜内（中心 ∈ [0.0625, 0.9375]）且互不重叠（边相切允许）。已挂接垫可「标卡滞」锁死当前出力；此后改 q 重算时该垫不参与优化。</p>
+    </div>
+
+    <div class="card api-card">
+      <h2>试验台调用</h2>
+      <p class="hint">页面后端经 ctypes 直接调用 <code>libmirror_solver.so</code> 的 <code>mirror_solve_json()</code>；试验台也可用 HTTP 或 CLI：</p>
+      <pre class="code">curl -s http://&lt;host&gt;:8080/api/solve \
+  -H 'Content-Type: application/json' \
+  -d @request.json
+
+cpp/build/mirror_solver_cli request.json</pre>
+      <p class="hint">无状态 <code>/api/solve</code> 每次提交完整垫状态（含 stuck/locked_force）；<code>/api/console/*</code> 维护挂接、卡滞与拒收保留原态的会话。</p>
+    </div>
+  </section>
+
+  <!-- ============ 右：结果与画面 ============ -->
+  <section class="panel results">
+    <div class="card result-card">
+      <div class="result-head">
+        <div>
+          <h2>配平结果</h2>
+          <div id="statusBadge" class="badge idle">待核算</div>
+        </div>
+        <div class="rms-readout">
+          <div class="rms-value"><span id="rmsValue">—</span><small> RMS</small></div>
+          <div class="rms-limit">上限 <span id="rmsLimitShow">0.035</span></div>
+        </div>
+      </div>
+      <div class="rms-bar"><div id="rmsBarFill" class="rms-fill"></div><div class="rms-bar-mark" id="rmsBarMark"></div></div>
+      <div id="resultMeta" class="result-meta">提交 q 后显示最优未卡滞垫出力与全镜均方根。</div>
+      <div id="candidateBox" class="candidate-box hidden" role="status">
+        <div class="candidate-head">
+          <span class="tag reject">超限拒收 · 候选未挂接</span>
+          <span class="candidate-note">原挂接配置与出力已保留</span>
+        </div>
+        <div class="candidate-rms">候选最优 RMS = <b id="candidateRms">—</b>，上限 <span id="candidateLimit">—</span></div>
+        <div id="candidateForces" class="candidate-forces"></div>
+      </div>
+      <div class="force-table-wrap">
+        <table class="force-table">
+          <thead><tr><th>垫</th><th>中心</th><th>出力 f</th><th>配平区间 [-F,F]</th><th>状态</th></tr></thead>
+          <tbody id="forceRows"><tr><td colspan="5" class="muted">尚无挂接结果</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>镜面挠度 w(x,y)</h2>
+        <span class="legend" id="fieldLegend">蓝负 · 红正（对称色标）</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="fieldCanvas" width="560" height="560" aria-label="镜面挠度热力图与方垫位置"></canvas>
+        <div id="canvasEmpty" class="canvas-empty">求解后显示挠度场与垫位</div>
+      </div>
+    </div>
+
+    <div class="card log-card">
+      <h2>操作事件</h2>
+      <ul id="eventLog" class="event-log"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>望远镜变形镜调镜台 · 交付物：C++17 求解库 + 静态页面 + Python 标准库服务 + Docker Compose</span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

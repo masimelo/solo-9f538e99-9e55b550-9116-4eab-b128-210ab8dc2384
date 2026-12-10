@@ -1,0 +1,14 @@
+{
+  "q": 1000.0,
+  "F": 100.0,
+  "rms_limit": 0.035,
+  "grid_N": 72,
+  "include_field": false,
+  "pads": [
+    {"x": 0.50, "y": 0.50, "stuck": false, "locked_force": null},
+    {"x": 0.25, "y": 0.50, "stuck": false, "locked_force": null},
+    {"x": 0.75, "y": 0.50, "stuck": false, "locked_force": null},
+    {"x": 0.50, "y": 0.25, "stuck": false, "locked_force": null},
+    {"x": 0.50, "y": 0.75, "stuck": false, "locked_force": null}
+  ]
+}

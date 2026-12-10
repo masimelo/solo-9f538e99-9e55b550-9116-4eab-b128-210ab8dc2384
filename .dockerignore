@@ -1,0 +1,19 @@
+# VCS / host artifacts
+.git
+.gitignore
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Host-built C++ artifacts are rebuilt inside the image
+cpp/build/
+
+# Local check artifacts
+tests/selfcheck-report.json
+/tmp/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

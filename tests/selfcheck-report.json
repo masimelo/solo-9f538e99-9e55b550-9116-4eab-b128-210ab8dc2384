@@ -1,0 +1,232 @@
+{
+  "generated_at": "2026-12-10 06:30:06",
+  "mode": "http",
+  "transport": "HTTP http://127.0.0.1:8080 (auto-detected)",
+  "passed": 44,
+  "total": 44,
+  "all_passed": true,
+  "force_tolerance": 1.2,
+  "rms_tolerance": 0.0008,
+  "results": [
+    {
+      "name": "A 请求被接受并完成求解",
+      "passed": true,
+      "detail": "None"
+    },
+    {
+      "name": "A 挂接标志 accepted=true（RMS≤0.035）",
+      "passed": true,
+      "detail": "rms=0.027568"
+    },
+    {
+      "name": "A 中垫出力 ≈ -62.5（容差 1.2）",
+      "passed": true,
+      "detail": "got -62.2817 (期望 -62.5)"
+    },
+    {
+      "name": "A 全镜 RMS ≈ 0.0275（容差 0.0008）",
+      "passed": true,
+      "detail": "got 0.027568 (期望 0.0275)"
+    },
+    {
+      "name": "A 返回 5 块垫出力",
+      "passed": true,
+      "detail": "forces=[-62.282, -100, -100, -100, -100]"
+    },
+    {
+      "name": "A 求解库峰值内存 < 32768 KB (32 MiB)",
+      "passed": true,
+      "detail": "VmHWM=28740 KB"
+    },
+    {
+      "name": "A 外层四垫为对称最优（含 -F 饱和）",
+      "passed": true,
+      "detail": "outer=[-100, -100, -100, -100]"
+    },
+    {
+      "name": "B 卡滞后请求完成求解",
+      "passed": true,
+      "detail": "None"
+    },
+    {
+      "name": "B 挂接标志 accepted=true",
+      "passed": true,
+      "detail": "rms=0.021513"
+    },
+    {
+      "name": "B 中垫出力 ≈ 57.4（容差 1.2）",
+      "passed": true,
+      "detail": "got 57.1943 (期望 57.4)"
+    },
+    {
+      "name": "B 全镜 RMS ≈ 0.0214（容差 0.0008）",
+      "passed": true,
+      "detail": "got 0.021513 (期望 0.0214)"
+    },
+    {
+      "name": "B 卡滞垫 P1 出力锁死为 A 时刻值",
+      "passed": true,
+      "detail": "locked=-100.0000 returned=-100.0000"
+    },
+    {
+      "name": "B 中垫转为正向出力（卡滞过补偿后的再配平）",
+      "passed": true,
+      "detail": "center=57.194"
+    },
+    {
+      "name": "C 求解正常返回（领域性超限而非崩溃）",
+      "passed": true,
+      "detail": "None"
+    },
+    {
+      "name": "C 最优 RMS ≈ 0.0423（容差 0.0008）",
+      "passed": true,
+      "detail": "got 0.042525 (期望 0.0423)"
+    },
+    {
+      "name": "C 最小可达 RMS 仍超过上限 0.035 -> accepted=false（拒收）",
+      "passed": true,
+      "detail": "rms=0.042525"
+    },
+    {
+      "name": "限值非正拒收（F=0 -> invalid_limit）",
+      "passed": true,
+      "detail": "code=invalid_limit msg=positive force limit F must be > 0"
+    },
+    {
+      "name": "限值非正拒收（F=-10 -> invalid_limit）",
+      "passed": true,
+      "detail": "code=invalid_limit msg=positive force limit F must be > 0"
+    },
+    {
+      "name": "限值非正拒收（rms_limit=0 -> invalid_limit）",
+      "passed": true,
+      "detail": "code=invalid_limit msg=RMS upper limit must be > 0"
+    },
+    {
+      "name": "垫越界拒收（中心 x=0.05）",
+      "passed": true,
+      "detail": "code=pad_out_of_bounds"
+    },
+    {
+      "name": "垫越界拒收（中心 x=0.97）",
+      "passed": true,
+      "detail": "code=pad_out_of_bounds"
+    },
+    {
+      "name": "垫重叠拒收（(0.5,0.5) 与 (0.55,0.5)）",
+      "passed": true,
+      "detail": "code=pad_overlap msg=pads 0 and 1 overlap (dx=0.05, dy=0)"
+    },
+    {
+      "name": "边相切（间距恰为 0.125）视为不重叠并可求解",
+      "passed": true,
+      "detail": "code=None rms=0.150991160985"
+    },
+    {
+      "name": "0 块垫拒收",
+      "passed": true,
+      "detail": "code=invalid_pad_count"
+    },
+    {
+      "name": "10 块垫拒收（上限 9）",
+      "passed": true,
+      "detail": "code=invalid_pad_count"
+    },
+    {
+      "name": "非法 JSON 返回 bad_json",
+      "passed": true,
+      "detail": "status=400 data={'ok': False, 'error_code': 'bad_json', 'error': 'Expecting property name enclosed in double quotes: line 1 column 2 (ch"
+    },
+    {
+      "name": "HTTP /api/health 在线且报告 C++ 库版本",
+      "passed": true,
+      "detail": "version=1.0.0 lib=libmirror_solver.so"
+    },
+    {
+      "name": "首页 HTML 可访问且包含调镜台",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "前端 /app.js 可访问",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "前端 /styles.css 可访问",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "控制台初始为五垫十字默认配置",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "控制台 A：committed=true 且 accepted=true",
+      "passed": true,
+      "detail": "committed=True resp_ok=True"
+    },
+    {
+      "name": "控制台 A 中垫 ≈ -62.5（±1.2）",
+      "passed": true,
+      "detail": "got -62.2817"
+    },
+    {
+      "name": "控制台 A RMS ≈ 0.0275（±0.0008）",
+      "passed": true,
+      "detail": "got 0.027568"
+    },
+    {
+      "name": "控制台标记 P1 卡滞成功",
+      "passed": true,
+      "detail": "locked=-100"
+    },
+    {
+      "name": "控制台 B：卡滞后 q=300 挂接成功",
+      "passed": true,
+      "detail": "committed=True"
+    },
+    {
+      "name": "控制台 B 中垫 ≈ 57.4（±1.2）",
+      "passed": true,
+      "detail": "got 57.1943"
+    },
+    {
+      "name": "控制台 B RMS ≈ 0.0214（±0.0008）",
+      "passed": true,
+      "detail": "got 0.021513"
+    },
+    {
+      "name": "控制台 C：q=-200 超限被拒收（committed=false, accepted=false）",
+      "passed": true,
+      "detail": "rms=0.0425248453205"
+    },
+    {
+      "name": "拒收后保留原态：仍为 q=300 的 B 挂接结果",
+      "passed": true,
+      "detail": "engaged.q=300.0 center=57.194266181"
+    },
+    {
+      "name": "拒收后卡滞标记仍保留",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "非法限值请求不改变已提交状态",
+      "passed": true,
+      "detail": "code=invalid_limit"
+    },
+    {
+      "name": "复位清空：engaged=null 且全部卡滞解除",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "恢复默认样例成功（5 垫）",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

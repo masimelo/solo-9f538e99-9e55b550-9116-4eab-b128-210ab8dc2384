@@ -1,0 +1,21 @@
+services:
+  mirror-console:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mirror-console:1.0.0
+    container_name: mirror-console
+    ports:
+      - "8080:8080"
+    environment:
+      MIRROR_HOST: "0.0.0.0"
+      PORT: "8080"
+      # Override if the test bench prefers another port:
+      # PORT: "8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=5); sys.exit(0 if r.status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 5s
+      retries: 6
